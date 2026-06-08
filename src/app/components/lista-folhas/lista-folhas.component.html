@@ -1,0 +1,91 @@
+<div class="page">
+
+  <!-- Toolbar -->
+  <div class="page-toolbar">
+    <h1 class="page-title">Funcionários</h1>
+    <div class="toolbar-actions">
+      <select class="filtro-select" (change)="onFiltroChange($any($event.target).value)">
+        <option value="todas">Todos os status</option>
+        <option value="aberta">Em Aberto</option>
+        <option value="fechada">Fechada</option>
+      </select>
+      <button class="btn-primary" (click)="mostrarForm = !mostrarForm">
+        {{ mostrarForm ? 'Cancelar' : '+ Nova Folha' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Formulário nova folha -->
+  <div *ngIf="mostrarForm" class="card form-card">
+    <h3 class="form-card__title">Nova Folha de Pagamento</h3>
+    <form [formGroup]="form" (ngSubmit)="iniciarNova()" class="inline-form">
+      <div class="form-field">
+        <label>Nome do Funcionário</label>
+        <input formControlName="nomeFuncionario" placeholder="Ex: João Silva" />
+        <div *ngIf="form.get('nomeFuncionario')?.invalid && form.get('nomeFuncionario')?.touched">
+          <small *ngIf="form.get('nomeFuncionario')?.errors?.['required']">Nome obrigatório</small>
+          <small *ngIf="form.get('nomeFuncionario')?.errors?.['minlength']">Mínimo 3 caracteres</small>
+          <small *ngIf="form.get('nomeFuncionario')?.errors?.['maxlength']">Máximo 200 caracteres</small>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary" [disabled]="form.invalid">Criar Folha</button>
+    </form>
+  </div>
+
+  <!-- Lista vazia -->
+  <div *ngIf="folhasFiltradas.length === 0" class="empty-state">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+      <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <p>Nenhuma folha encontrada</p>
+  </div>
+
+  <!-- Lista de folhas -->
+  <div class="folhas-list">
+    <div *ngFor="let folha of folhasFiltradas"
+         class="folha-card"
+         [class.folha-card--fechada]="folha.status === 'fechada'">
+
+      <!-- Modo edição -->
+      <div *ngIf="editandoId === folha.id" class="folha-card__edit">
+        <form [formGroup]="formEdicao" (ngSubmit)="salvarEdicao(folha.id)" class="inline-form">
+          <div class="form-field">
+            <label>Nome do Funcionário</label>
+            <input formControlName="nomeFuncionario" />
+            <div *ngIf="formEdicao.get('nomeFuncionario')?.invalid && formEdicao.get('nomeFuncionario')?.touched">
+              <small *ngIf="formEdicao.get('nomeFuncionario')?.errors?.['required']">Nome obrigatório</small>
+              <small *ngIf="formEdicao.get('nomeFuncionario')?.errors?.['minlength']">Mínimo 3 caracteres</small>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary btn-sm" [disabled]="formEdicao.invalid">Salvar</button>
+            <button type="button" class="btn-secondary btn-sm" (click)="cancelarEdicao()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Modo visualização -->
+      <div *ngIf="editandoId !== folha.id" class="folha-card__view">
+        <div class="folha-card__info">
+          <span class="folha-card__nome">{{ folha.nomeFuncionario }}</span>
+          <span class="badge" [class.badge-aberta]="folha.status === 'aberta'" [class.badge-fechada]="folha.status === 'fechada'">
+            {{ folha.status === 'aberta' ? 'Em Aberto' : 'Fechada' }}
+          </span>
+        </div>
+        <div class="folha-card__meta">
+          <span class="folha-card__liquido">
+            Líquido: <strong>R$ {{ calcularLiquido(folha) | number:'1.2-2' }}</strong>
+          </span>
+          <span class="folha-card__itens">{{ folha.itens.length }} {{ folha.itens.length === 1 ? 'item' : 'itens' }}</span>
+        </div>
+        <div class="folha-card__actions">
+          <button class="btn-primary btn-sm" (click)="abrirDetalhe(folha.id)">Ver Detalhes</button>
+          <button class="btn-secondary btn-sm" (click)="iniciarEdicao(folha)" [disabled]="folha.status === 'fechada'">Editar</button>
+          <button class="btn-danger btn-sm" (click)="remover(folha.id)">Remover</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

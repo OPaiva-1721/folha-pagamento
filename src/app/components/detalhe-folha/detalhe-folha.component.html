@@ -1,0 +1,137 @@
+<div class="page" *ngIf="folha">
+
+  <!-- Cabeçalho -->
+  <div class="page-header">
+    <button class="btn-back" (click)="voltar()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d="M19 12H5m7-7l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Voltar
+    </button>
+
+    <div class="page-header__info">
+      <div class="page-header__top">
+        <h2 class="page-header__nome">{{ folha.nomeFuncionario }}</h2>
+        <span class="badge" [class.badge-aberta]="folha.status === 'aberta'" [class.badge-fechada]="folha.status === 'fechada'">
+          {{ folha.status === 'aberta' ? 'Em Aberto' : 'Fechada' }}
+        </span>
+      </div>
+      <div class="page-header__liquido">
+        Valor Líquido: <strong>R$ {{ liquido | number:'1.2-2' }}</strong>
+      </div>
+    </div>
+
+    <div class="page-header__actions">
+      <button *ngIf="folha.status === 'aberta'" class="btn-primary" (click)="fechar()">Fechar Folha</button>
+      <button *ngIf="folha.status === 'fechada'" class="btn-success" (click)="reabrir()">Reabrir Folha</button>
+    </div>
+  </div>
+
+  <div *ngIf="erroFechar" class="erro">{{ erroFechar }}</div>
+
+  <!-- Seção de itens -->
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Itens da Folha</h3>
+      <button
+        *ngIf="folha.status === 'aberta'"
+        class="btn-primary btn-sm"
+        (click)="mostrarFormItem = !mostrarFormItem">
+        {{ mostrarFormItem ? 'Cancelar' : '+ Adicionar Item' }}
+      </button>
+    </div>
+
+    <!-- Formulário novo item -->
+    <div *ngIf="mostrarFormItem" class="card form-card">
+      <form [formGroup]="formItem" (ngSubmit)="adicionarItem()" class="item-form">
+        <div class="form-field">
+          <label>Descrição</label>
+          <input formControlName="descricao" placeholder="Ex: Salário base" />
+          <div *ngIf="formItem.get('descricao')?.invalid && formItem.get('descricao')?.touched">
+            <small *ngIf="formItem.get('descricao')?.errors?.['required']">Obrigatório</small>
+            <small *ngIf="formItem.get('descricao')?.errors?.['minlength']">Mínimo 2 caracteres</small>
+            <small *ngIf="formItem.get('descricao')?.errors?.['maxlength']">Máximo 50 caracteres</small>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Tipo</label>
+          <select formControlName="tipo">
+            <option value="entrada">Entrada</option>
+            <option value="desconto">Desconto</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Valor (R$)</label>
+          <input formControlName="valor" type="number" step="0.01" placeholder="0,00" />
+          <div *ngIf="formItem.get('valor')?.invalid && formItem.get('valor')?.touched">
+            <small *ngIf="formItem.get('valor')?.errors?.['required']">Obrigatório</small>
+            <small *ngIf="formItem.get('valor')?.errors?.['min']">Deve ser maior que zero</small>
+          </div>
+        </div>
+        <div class="form-field form-field--action">
+          <button type="submit" class="btn-primary" [disabled]="formItem.invalid">Adicionar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Lista de itens -->
+    <div *ngIf="folha.itens.length === 0 && !mostrarFormItem" class="empty-state">
+      <p>Nenhum item adicionado</p>
+    </div>
+
+    <div class="itens-list">
+      <div *ngFor="let item of folha.itens" class="item-row">
+
+        <!-- Modo edição -->
+        <div *ngIf="editandoItemId === item.id" class="item-row__edit card">
+          <form [formGroup]="formEdicaoItem" (ngSubmit)="salvarEdicaoItem(item.id)" class="item-form">
+            <div class="form-field">
+              <label>Descrição</label>
+              <input formControlName="descricao" />
+              <div *ngIf="formEdicaoItem.get('descricao')?.invalid && formEdicaoItem.get('descricao')?.touched">
+                <small *ngIf="formEdicaoItem.get('descricao')?.errors?.['minlength']">Mínimo 2 caracteres</small>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Tipo</label>
+              <select formControlName="tipo">
+                <option value="entrada">Entrada</option>
+                <option value="desconto">Desconto</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Valor (R$)</label>
+              <input formControlName="valor" type="number" step="0.01" />
+              <div *ngIf="formEdicaoItem.get('valor')?.invalid && formEdicaoItem.get('valor')?.touched">
+                <small *ngIf="formEdicaoItem.get('valor')?.errors?.['min']">Deve ser maior que zero</small>
+              </div>
+            </div>
+            <div class="form-field form-field--action">
+              <button type="submit" class="btn-primary btn-sm" [disabled]="formEdicaoItem.invalid">Salvar</button>
+              <button type="button" class="btn-secondary btn-sm" (click)="cancelarEdicaoItem()">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Modo visualização -->
+        <div *ngIf="editandoItemId !== item.id" class="item-row__view">
+          <div class="item-row__desc">
+            <span class="item-row__nome">{{ item.descricao }}</span>
+            <span class="item-tipo" [class.item-tipo--entrada]="item.tipo === 'entrada'" [class.item-tipo--desconto]="item.tipo === 'desconto'">
+              {{ item.tipo === 'entrada' ? 'Entrada' : 'Desconto' }}
+            </span>
+          </div>
+          <div class="item-row__valor" [class.item-row__valor--desconto]="item.tipo === 'desconto'">
+            {{ item.tipo === 'desconto' ? '−' : '+' }} R$ {{ item.valor | number:'1.2-2' }}
+          </div>
+          <div *ngIf="folha.status === 'aberta'" class="item-row__actions">
+            <button class="btn-secondary btn-sm" (click)="iniciarEdicaoItem(item)">Editar</button>
+            <button class="btn-danger btn-sm" (click)="removerItem(item.id)">Remover</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

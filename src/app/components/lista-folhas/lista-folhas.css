@@ -1,0 +1,151 @@
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.page-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-title {
+  font-size: 20px;
+  color: #0f4c75;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filtro-select {
+  width: auto;
+  min-width: 160px;
+  padding: 7px 10px;
+}
+
+.form-card {
+  margin-bottom: 24px;
+}
+
+.form-card__title {
+  font-size: 14px;
+  color: #475569;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.inline-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.inline-form .form-field {
+  flex: 1;
+  min-width: 200px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-state p {
+  font-size: 14px;
+}
+
+.folhas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.folha-card {
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #16a34a;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  padding: 16px 20px;
+  transition: box-shadow 0.15s;
+}
+
+.folha-card:hover {
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+.folha-card--fechada {
+  border-left-color: #94a3b8;
+}
+
+.folha-card__view {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.folha-card__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 160px;
+}
+
+.folha-card__nome {
+  font-weight: 600;
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.folha-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+}
+
+.folha-card__liquido {
+  font-size: 13px;
+  color: #475569;
+}
+
+.folha-card__liquido strong {
+  color: #0f4c75;
+}
+
+.folha-card__itens {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.folha-card__actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.folha-card__edit {
+  width: 100%;
+}
