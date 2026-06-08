@@ -1,59 +1,84 @@
-# FolhaPagamento
+# 📄 Folhas de Pagamento
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.0.
+Aplicação Angular para gerenciamento de folhas de pagamento de funcionários. Permite criar, editar e fechar folhas, além de gerenciar itens de entrada e desconto com cálculo automático do valor líquido.
 
-## Development server
+> dados armazenados em memória (sem backend).
 
-To start a local development server, run:
+---
+
+## ✨ Funcionalidades
+
+- **Folhas de pagamento** — criar, editar nome do funcionário e remover
+- **Itens** — adicionar, editar e remover entradas e descontos por folha
+- **Cálculo automático** do valor líquido (entradas − descontos)
+- **Fluxo de status** — abrir, fechar (exige líquido > 0) e reabrir folhas
+- **Filtro** por status: todas, em aberto ou fechadas
+- **Validações** de formulário com feedback visual em tempo real
+
+---
+
+## 🛠 Tecnologias
+
+| Camada | Tecnologia |
+|---|---|
+| Framework | Angular 22 (Standalone Components) |
+| Formulários | Reactive Forms |
+| Roteamento | Angular Router |
+| Estado | RxJS BehaviorSubject |
+| Testes | Vitest + Angular Testing Library |
+
+---
+
+## 📁 Estrutura do Projeto
+
+```
+src/app/
+├── models/
+│   ├── folha-pagamento.model.ts   # Interface FolhaPagamento + tipo StatusFolha
+│   └── item-folha.model.ts        # Interface ItemFolha + tipo TipoItem
+├── services/
+│   └── folha-pagamento.service.ts # Lógica de negócio + estado global (BehaviorSubject)
+└── components/
+    ├── lista-folhas/              # Listagem, criação, edição e filtro de folhas
+    └── detalhe-folha/             # Gerenciamento de itens, fechar/reabrir folha
+```
+
+---
+
+## 🚀 Como Rodar
+
+**Pré-requisitos:** Node.js 18+ e Angular CLI instalados.
 
 ```bash
+# Instalar dependências
+npm install
+
+# Servidor de desenvolvimento
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Acesse `http://localhost:4200`.
 
-## Code scaffolding
+---
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## 🧪 Testes
 
 ```bash
 ng test
 ```
 
-## Running end-to-end tests
+Cobertura implementada:
+- `FolhaPagamentoService` — todos os métodos, incluindo casos de erro
+- `ListaFolhasComponent` — criação, filtro, edição, remoção
+- `DetalheFolhaComponent` — itens, fechar, reabrir, cálculo de líquido
 
-For end-to-end (e2e) testing, run:
+---
 
-```bash
-ng e2e
-```
+## 📐 Regras de Negócio
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Regra | Detalhe |
+|---|---|
+| Fechar folha | Exige valor líquido > 0 |
+| Folha fechada | Bloqueia edição de nome, itens e remoção de itens |
+| Reabrir folha | Volta status para `aberta` sem restrições |
+| Valor líquido | `Σ entradas − Σ descontos` |
